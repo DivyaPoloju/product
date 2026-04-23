@@ -1,0 +1,39 @@
+name: Java Maven PR Check
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout code
+      - name: Checkout repository
+        uses: actions/checkout@v3
+
+      # 2. Set up Java
+      - name: Set up JDK
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '17'   # change if your project uses different version
+
+      # 3. Cache Maven dependencies (faster builds)
+      - name: Cache Maven packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.m2
+          key: ${{ runner.os }}-m2-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-m2
+
+      # 4. Build and test
+      - name: Build with Maven
+        run: mvn clean install
+
+      # 5. (Optional) Verify only (faster alternative)
+      # - name: Run tests only
+      #   run: mvn test
